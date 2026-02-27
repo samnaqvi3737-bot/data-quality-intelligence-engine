@@ -1,0 +1,45 @@
+rules:
+  - name: transaction_id_not_null
+    source: snowflake
+    table: raw.sales_transactions
+    column: transaction_id
+    rule_type: not_null
+    threshold: 0.99
+    alert_on_failure: true
+    
+  - name: customer_id_uniqueness
+    source: snowflake
+    table: raw.customers
+    column: customer_id
+    rule_type: uniqueness
+    threshold: 0.98
+    alert_on_failure: true
+    
+  - name: daily_transaction_volume_check
+    source: snowflake
+    table: raw.sales_transactions
+    rule_type: row_count_anomaly
+    baseline_days: 30
+    std_threshold: 2.0
+    alert_on_failure: true
+    
+  - name: amount_range_validation
+    source: snowflake
+    table: raw.sales_transactions
+    column: transaction_amount
+    rule_type: range
+    min_value: 0
+    max_value: 1000000
+    threshold: 0.99
+    alert_on_failure: true
+
+anomaly_models:
+  - name: distribution_model
+    model_type: isolation_forest
+    contamination: 0.05
+    
+alert_config:
+  slack_webhook: ${SLACK_WEBHOOK_URL}
+  pagerduty_key: ${PAGERDUTY_KEY}
+  email_recipients:
+    - data-engineering@company.com
